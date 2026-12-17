@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FFD600">
+<title>Bingo cultural · Juga ara</title>
+<meta name="description" content="Obre un cartró de bingo cultural a l’atzar i marca’l durant la reunió. Adhoc Cultura i Adhoc Menester.">
+<script src="temes.js"></script>
+<style>
+@font-face{font-family:"Montserrat";src:url("fonts/Montserrat-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Montserrat";src:url("fonts/Montserrat-SemiBold.ttf") format("truetype");font-weight:600;font-display:swap}
+@font-face{font-family:"Montserrat";src:url("fonts/Montserrat-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+@font-face{font-family:"Anton";src:url("fonts/Anton-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+/* Identitat Adhoc Menester. Layout: una sola columna centrada, pensada per al mòbil; el cartró ocupa el centre i els controls queden a sobre i a sota. */
+:root{
+  --groc:#FFD600;
+  --negre:#1a1a1a;
+  --fons:#FDFBF5;
+  --oliva:#7a6e00;
+  --suau:#ece7d8;
+  --accent:#2B5B87;
+  --display:"Anton", Impact, "Arial Narrow", sans-serif;
+  --body:"Montserrat", Arial, Helvetica, sans-serif;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--fons);color:var(--negre);font-family:var(--body);font-size:15px;line-height:1.4;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--groc);outline-offset:2px;box-shadow:0 0 0 5px var(--negre)}
+header{background:var(--groc);border-bottom:2px solid var(--negre);padding:10px 16px}
+header .in{max-width:720px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header h1{font-family:var(--display);font-weight:400;font-size:26px;line-height:1;margin:0;text-transform:uppercase;letter-spacing:.01em}
+header .sub{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+header .logos{display:flex;gap:10px;align-items:center;background:#fff;border:2px solid var(--negre);border-radius:8px;padding:4px 8px}
+header .logos img{height:26px;width:auto;display:block}
+.wrap{max-width:720px;margin:0 auto;padding:14px 16px 40px;display:flex;flex-direction:column;gap:14px}
+.controls{display:flex;flex-direction:column;gap:10px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
+.chip{flex:none;border:2px solid var(--negre);background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.chip i{width:10px;height:10px;border-radius:50%}
+.chip[aria-pressed=true]{background:var(--groc)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.seg{display:flex;border:2px solid var(--negre);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{border:0;background:transparent;font-size:13px;font-weight:700;padding:7px 12px;cursor:pointer;border-right:2px solid var(--negre)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--groc)}
+.btn{border:2px solid var(--negre);background:#fff;border-radius:8px;padding:8px 14px;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;color:var(--negre);display:inline-flex;align-items:center;gap:6px}
+.btn.primary{background:var(--groc)}
+.btn.warn{background:var(--negre);color:#fff}
+.card{background:#fff;border:2px solid var(--negre);border-radius:10px;box-shadow:5px 5px 0 var(--negre);padding:16px;display:flex;flex-direction:column;gap:12px}
+.card .eyebrow{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.card .eyebrow span:first-child{display:flex;align-items:center;gap:7px}
+.card .eyebrow i{width:9px;height:9px;background:var(--accent);display:inline-block}
+@media (max-width:520px){.card .eyebrow .brandname{display:none !important}}
+.card .eyebrow .num{font-variant-numeric:tabular-nums;color:var(--oliva)}
+.card h2{font-family:var(--display);font-weight:400;font-size:clamp(26px,7vw,38px);line-height:1;margin:0;text-transform:uppercase;text-wrap:balance}
+.card .rules{font-size:13.5px;margin:0}
+.grid{display:grid;border:2px solid var(--negre);border-radius:6px;overflow:hidden;background:var(--negre);gap:1.5px}
+.cell{position:relative;background:#fff;border:0;padding:15px 5px 7px;min-height:82px;font-size:clamp(10.5px,2.75vw,14px);line-height:1.2;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;touch-action:manipulation}
+.grid.s5 .cell{min-height:70px;font-size:clamp(9px,2.25vw,12.5px);padding:13px 3px 5px}
+.grid.s3 .cell{min-height:96px;font-size:clamp(13px,3.6vw,16px)}
+.cell:hover{background:#fffbe0}
+.cell[aria-pressed=true]{background:var(--groc);font-weight:600}
+.cell[aria-pressed=true]::after{content:"";position:absolute;top:5px;right:5px;width:14px;height:14px;border-radius:50%;background:var(--negre) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23FFD600' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/10px no-repeat}
+.grid.s5 .cell[aria-pressed=true]::after{width:11px;height:11px;top:2px;right:2px;background-size:8px}
+.cell.free{background:var(--groc);cursor:default;padding:8px}
+.cell.free svg{width:min(64%,58px);height:auto;display:block}
+.cell.free::after{display:none}
+.cell.inline{box-shadow:inset 0 0 0 3px var(--negre)}
+.bonus{background:var(--groc);border:2px solid var(--negre);border-radius:6px;padding:9px 12px;font-size:13.5px;text-align:center}
+.status{display:flex;gap:8px;flex-wrap:wrap}
+.pill{border:2px solid var(--negre);border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:700;background:#fff;font-variant-numeric:tabular-nums}
+.pill.on{background:var(--negre);color:var(--groc)}
+.progress{height:8px;border:2px solid var(--negre);border-radius:999px;overflow:hidden;background:#fff}
+.progress div{height:100%;background:var(--groc);border-right:2px solid var(--negre);width:0}
+.track{background:#fff;border:2px solid var(--negre);border-radius:10px;padding:14px 16px}
+.track h3{font-family:var(--display);font-weight:400;font-size:20px;text-transform:uppercase;margin:0 0 8px}
+.track label{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:14px;cursor:pointer}
+.track input{width:20px;height:20px;accent-color:var(--negre)}
+.track .end{margin:8px 0 0;font-weight:700;font-size:14px;opacity:.45}
+.track .end.done{opacity:1;background:var(--groc);border:2px solid var(--negre);border-radius:6px;padding:8px 10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);background:var(--negre);color:#fff;border-radius:10px;padding:12px 18px;font-weight:600;font-size:14px;max-width:calc(100% - 32px);text-align:center;z-index:20;border:2px solid var(--groc)}
+.toast b{font-family:var(--display);font-weight:400;font-size:24px;display:block;color:var(--groc);letter-spacing:.02em}
+.toast.show{transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;background:rgba(26,26,26,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:30}
+.overlay.show{display:flex}
+.overlay .box{background:var(--groc);border:3px solid var(--negre);border-radius:14px;box-shadow:8px 8px 0 var(--negre);padding:26px 24px;max-width:420px;width:100%;text-align:center}
+.overlay h2{font-family:var(--display);font-weight:400;font-size:72px;line-height:1;margin:0 0 6px}
+.overlay p{font-size:16px;font-weight:600;margin:0 0 18px}
+.overlay .actions{justify-content:center}
+canvas#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:25}
+footer{border-top:2px solid var(--negre);margin-top:6px;padding-top:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:12.5px}
+footer .logos{display:flex;gap:14px;align-items:center}
+footer img{height:30px;width:auto}
+@media (prefers-reduced-motion:no-preference){.toast{transition:transform .3s cubic-bezier(.2,.9,.3,1.2)}.cell,.chip,.btn{transition:background .12s}.progress div{transition:width .25s}}
+</style>
+</head>
+<body>
+<header>
+  <div class="in">
+    <div>
+      <h1>Bingo cultural</h1>
+      <div class="sub">Juga durant la reunió</div>
+    </div>
+    <div class="logos">
+      <img src="img/logo-adhoc-cultura.png" alt="Adhoc Cultura">
+      <img src="img/logo-adhoc-menester.png" alt="Adhoc Menester">
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="controls">
+    <div class="chips" id="themes" role="group" aria-label="Temàtica"></div>
+    <div class="bar">
+      <div class="seg" id="size" role="group" aria-label="Mida del cartró">
+        <button type="button" data-v="3">3 × 3</button>
+        <button type="button" data-v="4">4 × 4</button>
+        <button type="button" data-v="5">5 × 5</button>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="clear">Esborra marques</button>
+        <button type="button" class="btn primary" id="new">Cartró nou</button>
+      </div>
+    </div>
+  </div>
+
+  <article class="card" aria-labelledby="ctitle">
+    <div class="eyebrow"><span><i></i><span><span class="brandname">Adhoc Menester · </span><span id="ctheme"></span></span></span><span class="num" id="cnum"></span></div>
+    <h2 id="ctitle"></h2>
+    <p class="rules" id="crules"></p>
+    <div class="grid" id="grid" role="group" aria-label="Caselles del cartró"></div>
+    <div class="bonus" id="cbonus"></div>
+    <div class="status">
+      <span class="pill" id="pMarks"></span>
+      <span class="pill" id="pLines"></span>
+    </div>
+    <div class="progress" aria-hidden="true"><div id="prog"></div></div>
+  </article>
+
+  <section class="track" id="track" aria-labelledby="ttitle">
+    <h3 id="ttitle"></h3>
+    <div id="titems"></div>
+    <p class="end" id="tend"></p>
+  </section>
+
+  <footer>
+    <div class="logos">
+      <img src="img/logo-adhoc-cultura.png" alt="Adhoc Cultura">
+      <img src="img/logo-adhoc-menester.png" alt="Adhoc Menester">
+    </div>
+    <a class="btn" id="genlink" href="#">Imprimeix cartrons en PDF</a>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="overlay" id="win" role="dialog" aria-modal="true" aria-labelledby="wtitle">
+  <div class="box">
+    <h2 id="wtitle">BINGO!</h2>
+    <p id="wtext"></p>
+    <div class="actions">
+      <button type="button" class="btn" id="wclose">Continua</button>
+      <button type="button" class="btn warn" id="wnew">Cartró nou</button>
+    </div>
+  </div>
+</div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script>
+/* Adreça del generador en PDF. Canvia-la si el repositori té un altre nom. */
+const URL_GENERADOR = "https://adhoc-cultura.github.io/Bingo-Cultural/";
+
+const T = window.BINGO_TEMES, M = window.MENESTER, KEY = "bingo-cultural-interactiu-v2";
+const $ = id => document.getElementById(id);
+let S;
+
+function rng(seed){ let a = seed>>>0; return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const newSeed = ()=> Math.floor(Math.random()*9000)+1000;
+function fresh(theme, size){ return {theme, size, seed:newSeed(), marks:[], track:[], lines:0, won:false}; }
+function load(){
+  try{ const o = JSON.parse(localStorage.getItem(KEY)||"null"); if(o && T[o.theme]) S = o; }catch(e){}
+  const q = new URLSearchParams(location.search), t = q.get("tema"), mida = +q.get("mida");
+  const size = [3,4,5].includes(mida) ? mida : (S ? S.size : 4);
+  if(!S || (T[t] && t !== S.theme) || size !== S.size) S = fresh(T[t] ? t : (S ? S.theme : Object.keys(T)[0]), size);
+  /* Treu els paràmetres de l'adreça perquè en recarregar no es perdi el cartró. */
+  if(location.search) try{ history.replaceState(null, "", location.pathname + location.hash); }catch(e){}
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+const freeCount = ()=> window.BINGO_LLIURES[S.size] || 0;
+function cells(){
+  const items = T[S.theme].items.slice(), r = rng(S.seed * 31 + S.size);
+  for(let i=items.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [items[i],items[j]]=[items[j],items[i]]; }
+  const n = S.size*S.size - freeCount();
+  let pool = items; while(pool.length < n) pool = pool.concat(items);
+  pool = pool.slice(0,n);
+  for(const p of window.posicionsLliures(S.size, freeCount(), r)) pool.splice(p, 0, null);
+  return pool;
+}
+function isMarked(i, c){ return c[i]===null || S.marks.includes(i); }
+function lines(c){
+  const N = S.size, L = [];
+  for(let r=0;r<N;r++) L.push([...Array(N)].map((_,k)=>r*N+k));
+  for(let k=0;k<N;k++) L.push([...Array(N)].map((_,r)=>r*N+k));
+  L.push([...Array(N)].map((_,i)=>i*N+i)); L.push([...Array(N)].map((_,i)=>i*N+(N-1-i)));
+  return L.filter(l=>l.every(i=>isMarked(i,c)));
+}
+
+function renderControls(){
+  $("themes").innerHTML = Object.entries(T).map(([k,t])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${S.theme===k}"><i style="background:${M.dominis[t.domini]}"></i>${t.label}</button>`).join("");
+  document.querySelectorAll("#size button").forEach(b=>b.setAttribute("aria-pressed", String(+b.dataset.v===S.size)));
+}
+function render(){
+  const t = T[S.theme], c = cells(), N = S.size;
+  document.documentElement.style.setProperty("--accent", M.dominis[t.domini]);
+  $("ctheme").textContent = t.label;
+  $("cnum").textContent = "Núm. " + S.seed;
+  $("ctitle").textContent = t.title;
+  $("crules").textContent = `${t.intro} ${t.linia} ${t.bingo}`;
+  $("cbonus").textContent = t.bonus;
+  const g = $("grid"); g.className = "grid s"+N; g.style.gridTemplateColumns = `repeat(${N}, minmax(0, 1fr))`;
+  const done = lines(c), inLine = new Set(done.flat());
+  g.innerHTML = c.map((txt,i)=> txt===null
+    ? `<div class="cell free${inLine.has(i)?" inline":""}" role="img" aria-label="Casella lliure">${BOMBO}</div>`
+    : `<button type="button" class="cell${inLine.has(i)?" inline":""}" data-i="${i}" aria-pressed="${S.marks.includes(i)}">${esc(txt)}</button>`).join("");
+  const total = c.filter(x=>x!==null).length, marked = S.marks.length;
+  $("pMarks").textContent = `${marked} de ${total} marcades`;
+  $("pLines").textContent = done.length === 1 ? "1 línia" : `${done.length} línies`;
+  $("pLines").classList.toggle("on", done.length>0);
+  $("prog").style.width = (100*marked/total) + "%";
+  $("ttitle").textContent = t.trackTitle;
+  $("titems").innerHTML = t.track.map((x,i)=>`<label><input type="checkbox" data-t="${i}" ${S.track.includes(i)?"checked":""}> ${esc(x)}</label>`).join("");
+  $("tend").textContent = t.trackEnd;
+  $("tend").classList.toggle("done", S.track.length === t.track.length);
+  $("genlink").href = URL_GENERADOR + "?tema=" + encodeURIComponent(S.theme) + "&mida=" + S.size;
+  save();
+  fitCells();
+}
+/* Redueix la lletra de les caselles on alguna paraula llarga no hi cap. */
+function fitCells(){
+  document.querySelectorAll("#grid .cell[data-i]").forEach(c=>{
+    c.style.fontSize = "";
+    let fs = parseFloat(getComputedStyle(c).fontSize), n = 0;
+    while(c.scrollWidth > c.clientWidth + 1 && fs > 8 && n++ < 20){ fs -= 0.5; c.style.fontSize = fs + "px"; }
+  });
+}
+let rz; addEventListener("resize", ()=>{ clearTimeout(rz); rz = setTimeout(fitCells, 120); });
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitCells);
+const BOMBO = `<svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="12" r="10.8" fill="#fff" stroke="#1a1a1a" stroke-width="1.6"/><circle cx="11.1" cy="8.4" r="2.25" fill="#FFD600" stroke="#1a1a1a" stroke-width=".7"/><circle cx="18.6" cy="7.2" r="1.8" fill="#FFD600" stroke="#1a1a1a" stroke-width=".7"/><circle cx="16.8" cy="13.8" r="2.25" fill="var(--accent)" stroke="#1a1a1a" stroke-width=".7"/><circle cx="10.5" cy="15.3" r="1.65" fill="#FFD600" stroke="#1a1a1a" stroke-width=".7"/><circle cx="21.3" cy="12.6" r="1.35" fill="#FFD600" stroke="#1a1a1a" stroke-width=".7"/><path d="M7.5 30 L15 21.6 L22.5 30 Z" fill="#fff" stroke="#1a1a1a" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+function toggle(i){
+  const c = cells(), before = lines(c).length;
+  S.marks = S.marks.includes(i) ? S.marks.filter(x=>x!==i) : S.marks.concat(i);
+  const after = lines(c).length, total = c.filter(x=>x!==null).length, t = T[S.theme];
+  render();
+  if(S.marks.length === total && !S.won){ S.won = true; save(); win(t.bingo); }
+  else if(after > before){ toast(after===1 ? "LÍNIA!" : "UNA ALTRA LÍNIA!", t.linia); }
+  if(S.marks.length < total) S.won = false;
+}
+
+let tt;
+function toast(h, p){ const e = $("toast"); e.innerHTML = `<b>${esc(h)}</b>${esc(p)}`; e.classList.add("show"); clearTimeout(tt); tt = setTimeout(()=>e.classList.remove("show"), 3200); }
+function win(text){ $("toast").classList.remove("show"); $("wtext").textContent = text; $("win").classList.add("show"); $("wclose").focus(); confetti(); }
+function closeWin(){ $("win").classList.remove("show"); }
+
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv = $("confetti"), x = cv.getContext("2d"), dpr = devicePixelRatio||1;
+  cv.width = innerWidth*dpr; cv.height = innerHeight*dpr; x.scale(dpr,dpr);
+  const cols = [M.groc, M.negre, ...Object.values(M.dominis)];
+  const P = [...Array(160)].map(()=>({x:Math.random()*innerWidth, y:-20-Math.random()*innerHeight*0.6, vx:(Math.random()-.5)*2.4, vy:2+Math.random()*3.5, r:Math.random()*Math.PI, vr:(Math.random()-.5)*0.25, w:6+Math.random()*6, h:4+Math.random()*5, c:cols[Math.floor(Math.random()*cols.length)]}));
+  const t0 = performance.now();
+  (function step(now){
+    x.clearRect(0,0,innerWidth,innerHeight);
+    P.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=0.03; p.r+=p.vr; x.save(); x.translate(p.x,p.y); x.rotate(p.r); x.fillStyle=p.c; x.fillRect(-p.w/2,-p.h/2,p.w,p.h); x.restore(); });
+    if(now - t0 < 4200) requestAnimationFrame(step); else x.clearRect(0,0,innerWidth,innerHeight);
+  })(t0);
+}
+
+/* Confirmació sense diàlegs del navegador: el botó demana un segon toc. */
+function confirmTap(btn, action){
+  const reset = ()=>{ if(btn.dataset.orig){ btn.innerHTML = btn.dataset.orig; delete btn.dataset.orig; } delete btn.dataset.armed; btn.classList.remove("warn"); };
+  if(btn.dataset.armed){ reset(); action(); return; }
+  if(!S.marks.length && !S.track.length){ action(); return; }
+  btn.dataset.orig = btn.innerHTML; btn.dataset.armed = "1"; btn.textContent = "Segur? Toca de nou"; btn.classList.add("warn");
+  setTimeout(()=>{ if(btn.isConnected && btn.dataset.armed) reset(); }, 3000);
+}
+function newCard(theme){ S = fresh(theme || S.theme, S.size); renderControls(); render(); toast("CARTRÓ NOU", "Cartró núm. " + S.seed + ". Bona reunió!"); }
+
+document.addEventListener("click", e=>{
+  const cell = e.target.closest(".cell[data-i]"); if(cell){ toggle(+cell.dataset.i); return; }
+  const chip = e.target.closest(".chip");
+  if(chip && chip.dataset.k !== S.theme){ const k = chip.dataset.k; confirmTap(chip, ()=>newCard(k)); return; }
+  const sb = e.target.closest("#size button");
+  if(sb && +sb.dataset.v !== S.size){ S.size = +sb.dataset.v; S.marks = []; S.won = false; renderControls(); render(); }
+});
+$("titems").addEventListener("change", e=>{
+  const i = +e.target.dataset.t; S.track = e.target.checked ? S.track.concat(i) : S.track.filter(x=>x!==i);
+  render(); if(S.track.length === T[S.theme].track.length) toast("BONUS TRACK!", T[S.theme].trackEnd);
+});
+$("new").addEventListener("click", e=> confirmTap(e.currentTarget, ()=>newCard()));
+$("clear").addEventListener("click", e=> confirmTap(e.currentTarget, ()=>{ S.marks = []; S.track = []; S.won = false; render(); }));
+$("wclose").addEventListener("click", closeWin);
+$("wnew").addEventListener("click", ()=>{ closeWin(); newCard(); });
+$("win").addEventListener("click", e=>{ if(e.target.id==="win") closeWin(); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeWin(); });
+
+
+load(); renderControls(); render();
+</script>
+</body>
+</html>
